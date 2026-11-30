@@ -1,6 +1,6 @@
 'use strict';
 // Laboratorio 7: clasificación de posturas y alertas por episodios.
-const DEFAULT_MODEL = './my_pose_model/';
+const DEFAULT_MODEL = 'https://teachablemachine.withgoogle.com/models/iK_ZcbPV4/';
 const THRESHOLD = 0.8;
 const ALERT_DELAY = 3000;
 const $ = id => document.getElementById(id);
