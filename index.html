@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErgoVision AI | Laboratorio 07</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header><a class="brand" href="#">◈ ERGO<span>VISION AI</span></a><span class="tag">SENATI · LAB 07</span></header>
+<main>
+<section class="intro"><small>COMPUTER VISION / BIENESTAR DIGITAL</small><h1>Mejora tu postura.<br><em>Cuida tu jornada.</em></h1><p>Monitor inteligente de ergonomía con PoseNet y TensorFlow.js.</p></section>
+<section class="workspace">
+<article class="panel"><div class="top"><h2>Monitoreo en vivo</h2><span id="live" class="tag">En espera</span></div>
+<div class="camera"><canvas id="canvas" width="400" height="400" aria-label="Video y esqueleto corporal"></canvas><div id="placeholder">◎<p>Cámara desactivada</p></div></div>
+<div class="controls"><button id="start">Iniciar monitoreo</button><button id="stop" disabled>Detener</button><label class="check"><input id="sound" type="checkbox" checked> Alerta por voz</label></div>
+<label class="field">URL del modelo Pose (opcional si hay archivos locales)<input id="source" type="url" placeholder="https://teachablemachine.withgoogle.com/models/…/"></label><p id="error" role="alert"></p></article>
+<article class="panel"><div class="top"><h2>Estado postural</h2><small>EN TIEMPO REAL</small></div>
+<div id="state" class="state idle" role="status"><div class="light"></div><h3 id="status">Esperando inicio</h3><p id="detail">Activa el monitoreo para comenzar.</p></div>
+<div class="timer"><span>Confirmación de mala postura</span><strong id="seconds">0.0 / 3 s</strong><div class="track"><div id="countdown"></div></div></div>
+<div id="bars"></div><p class="note">Umbral de clasificación: 80 %. La confianza no equivale a exactitud clínica.</p></article>
+</section>
+<section class="stats"><article class="panel"><small>ALERTAS REGISTRADAS</small><strong id="alerts">0</strong><span>Episodios confirmados</span></article><article class="panel"><small>TIEMPO DE SESIÓN</small><strong id="elapsed">00:00</strong><span>Monitoreo activo</span></article><article class="panel"><small>POSTURA CORRECTA</small><strong id="ratio">—</strong><span>Del tiempo clasificado y presente</span></article></section>
+<section class="panel history"><div class="top"><h2>Historial de alertas</h2><button id="reset" class="secondary" disabled>Reiniciar sesión</button></div><ol id="history"><li class="empty">Todavía no hay alertas.</li></ol></section>
+<section class="explain"><h2>Cómo funciona</h2><div class="steps"><article><small>01 / CAPTURA</small><h3>PoseNet</h3><p>Estima hasta 17 puntos clave del cuerpo.</p></article><article><small>02 / INFERENCIA</small><h3>TensorFlow.js</h3><p>Clasifica postura correcta, mala postura y ausencia.</p></article><article><small>03 / RESPUESTA</small><h3>Alerta inteligente</h3><p>Advierte solo tras tres segundos continuos de mala postura.</p></article></div></section>
+<p class="note">Privacidad: el video se procesa en este navegador; no se graba ni se envía a un servidor. Prototipo educativo, no dispositivo médico.</p>
+</main><footer>ErgoVision AI · Taller de Desarrollo de Aplicaciones con Machine Learning</footer>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8.6/dist/teachablemachine-pose.min.js"></script>
+<script src="js/app.js"></script>
+</body></html>
