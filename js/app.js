@@ -9,7 +9,9 @@ const classes = ['Postura Correcta','Mala Postura','Ausente'];
 const normalize = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // Admite variantes de etiquetas sin depender de mayúsculas, tildes o signos.
 function canonical(label){
-  const s=normalize(label).replace(/[^a-z0-9]+/g,' ').trim();
+  const s=normalize(label.replace(/([a-z])([A-Z])/g,'$1 $2')).replace(/[^a-z0-9]+/g,' ').trim();
+  if(s==='buenapostura'||s==='posturacorrecta')return 'postura correcta';
+  if(s==='malapostura')return 'mala postura';
   if(/\b(ausente|ausencia|pausa|vacio|vacia|away|absent|empty)\b/.test(s)||/sin (persona|usuario)|no (person|user)/.test(s))return 'ausente';
   if(/\b(mala|incorrecta|incorrecto|encorvada|encorvado|bad|poor|wrong)\b/.test(s))return 'mala postura';
   if(/\b(correcta|correcto|buena|bueno|good|correct|recta|recto)\b/.test(s))return 'postura correcta';
