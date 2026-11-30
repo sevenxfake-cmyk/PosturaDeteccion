@@ -7,6 +7,14 @@ const $ = id => document.getElementById(id);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
 const classes = ['Postura Correcta','Mala Postura','Ausente'];
 const normalize = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Admite variantes de etiquetas sin depender de mayúsculas, tildes o signos.
+function canonical(label){
+  const s=normalize(label).replace(/[^a-z0-9]+/g,' ').trim();
+  if(/\b(ausente|ausencia|pausa|vacio|vacia|away|absent|empty)\b/.test(s)||/sin (persona|usuario)|no (person|user)/.test(s))return 'ausente';
+  if(/\b(mala|incorrecta|incorrecto|encorvada|encorvado|bad|poor|wrong)\b/.test(s))return 'mala postura';
+  if(/\b(correcta|correcto|buena|bueno|good|correct|recta|recto)\b/.test(s))return 'postura correcta';
+  return s;
+}
 let model, webcam, running=false, busy=false, raf=0, generation=0;
 let alerts=0, badSince=null, latched=false, startAt=0, elapsed=0, lastAt=0, prior='unknown', goodMs=0, presentMs=0;
 const rows = classes.map((name,i)=>{
@@ -44,12 +52,12 @@ function classify(predictions,now){
   if(lastAt && now-lastAt>1000)resetPending();
   lastAt=now;
   classes.forEach((name,i)=>{
-    const p=predictions.find(x=>normalize(x.className)===normalize(name));
+    const p=predictions.find(x=>canonical(x.className)===normalize(name));
     const value=p?p.probability*100:0;
     rows[i].value.textContent=value.toFixed(1)+'%';rows[i].fill.style.width=value+'%';
   });
   const best=predictions.reduce((a,b)=>a.probability>b.probability?a:b);
-  const name=normalize(best.className), confidence=(best.probability*100).toFixed(1)+'%';
+  const name=canonical(best.className), confidence=(best.probability*100).toFixed(1)+'%';
   if(best.probability<THRESHOLD){prior='unknown';resetPending();showState('idle','Confianza insuficiente','Ajusta tu posición frente a la cámara. '+confidence);}
   else if(name==='mala postura'){
     prior='bad';if(badSince===null)badSince=now;
@@ -99,8 +107,9 @@ $('start').addEventListener('click',async()=>{
     const base=(custom||DEFAULT_MODEL).replace(/\/?$/,'/');
     if(model && typeof model.dispose==='function')model.dispose();
     model=await tmPose.load(base+'model.json',base+'metadata.json');
-    const labels=model.getClassLabels().map(normalize);
-    if(labels.length!==3||!classes.every(x=>labels.includes(normalize(x))))throw new Error('El modelo debe tener exactamente Postura Correcta, Mala Postura y Ausente.');
+    const rawLabels=model.getClassLabels();
+    const labels=rawLabels.map(canonical);
+    if(labels.length!==3||!classes.every(x=>labels.includes(normalize(x))))throw new Error('Clases encontradas: '+rawLabels.join(' / ')+'. Se requieren tres estados equivalentes a Postura Correcta, Mala Postura y Ausente.');
     webcam=new tmPose.Webcam(400,400,true);await webcam.setup();await webcam.play();
     running=true;startAt=performance.now();lastAt=0;prior='unknown';resetPending();
     $('placeholder').hidden=true;$('stop').disabled=false;$('reset').disabled=false;$('live').textContent='En vivo';
